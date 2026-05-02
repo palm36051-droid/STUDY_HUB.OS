@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyHub OS | Master Edition</title>
+    <style>
+        :root {
+            --accent: #6366f1;
+            --bg-glass: rgba(255, 255, 255, 0.92);
+            --text-main: #0f172a;
+            --grad-lib: linear-gradient(135deg, #6366f1, #a855f7);
+            --grad-form: linear-gradient(135deg, #3b82f6, #2dd4bf);
+            --grad-time: linear-gradient(135deg, #f59e0b, #ef4444);
+            --grad-task: linear-gradient(135deg, #10b981, #059669);
+            --grad-note: linear-gradient(135deg, #ec4899, #8b5cf6);
+            --grad-sched: linear-gradient(135deg, #0ea5e9, #2563eb);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #0f172a url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsNUt5WYMg85w_6i9fZvquDIbkE2f_-5RFiw&s') center/cover;
+            height: 100vh; overflow: hidden; color: var(--text-main);
+        }
+
+        .desktop { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        
+        .icon-grid { display: grid; grid-template-columns: repeat(3, 110px); gap: 30px; margin-top: 50px; }
+        @media (min-width: 768px) { .icon-grid { grid-template-columns: repeat(6, 120px); } }
+
+        .app-shortcut { display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: 0.4s; }
+        .app-shortcut:hover { transform: translateY(-10px) scale(1.05); }
+        
+        .icon-box {
+            width: 75px; height: 75px; border-radius: 22px;
+            display: flex; align-items: center; justify-content: center; font-size: 32px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3); margin-bottom: 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .window {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -45%) scale(0.9);
+            width: 850px; max-width: 95%; background: var(--bg-glass); backdrop-filter: blur(50px);
+            border-radius: 32px; box-shadow: 0 40px 120px rgba(0,0,0,0.5); z-index: 100;
+            display: none; flex-direction: column; opacity: 0; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .window.active { display: flex; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+        .window-header { padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .close-btn { background: #ff5f57; border: none; border-radius: 50%; width: 15px; height: 15px; cursor: pointer; }
+
+        .subject-card { background: white; padding: 20px; border-radius: 18px; margin-bottom: 15px; border: 1px solid #eef2f6; text-align: left; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .formula-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .formula-item { background: #f8fafc; padding: 10px; border-radius: 8px; font-family: 'Courier New', monospace; font-weight: bold; border-left: 4px solid var(--accent); font-size: 13px; }
+        
+        .btn { background: var(--accent); color: white; border: none; padding: 12px 20px; border-radius: 12px; cursor: pointer; font-weight: 700; }
+        input { padding: 12px; border-radius: 10px; border: 1px solid #ddd; width: 100%; margin-bottom: 10px; }
+        
+        .timer-display { font-size: 5rem; font-weight: 900; color: #1e293b; margin: 15px 0; }
+        .timer-bar-wrap { width: 100%; height: 10px; background: #e2e8f0; border-radius: 5px; overflow: hidden; margin-bottom: 20px; }
+        #timerBar { width: 100%; height: 100%; background: var(--accent); transition: 1s linear; }
+
+        .dock { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(15px); padding: 12px 40px; border-radius: 50px; color: white; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<div class="desktop">
+    <h1 style="font-size:4rem; color:white; font-weight:900; letter-spacing:-2px; text-shadow:0 10px 30px rgba(0,0,0,0.4);">STUDYHUB<span style="color:var(--accent)">OS</span></h1>
+    <div class="icon-grid">
+        <div class="app-shortcut" onclick="openApp('materials')"><div class="icon-box" style="background:var(--grad-lib)">📚</div><span style="color:white; font-size:11px; font-weight:700;">LIBRARY</span></div>
+        <div class="app-shortcut" onclick="openApp('formulas')"><div class="icon-box" style="background:var(--grad-form)">🧮</div><span style="color:white; font-size:11px; font-weight:700;">FORMULAS</span></div>
+        <div class="app-shortcut" onclick="openApp('timer')"><div class="icon-box" style="background:var(--grad-time)">⏳</div><span style="color:white; font-size:11px; font-weight:700;">FOCUS</span></div>
+        <div class="app-shortcut" onclick="openApp('tasks')"><div class="icon-box" style="background:var(--grad-task)">🎯</div><span style="color:white; font-size:11px; font-weight:700;">GOALS</span></div>
+        <div class="app-shortcut" onclick="openApp('notes')"><div class="icon-box" style="background:var(--grad-note)">🖋️</div><span style="color:white; font-size:11px; font-weight:700;">NOTES</span></div>
+        <div class="app-shortcut" onclick="openApp('table')"><div class="icon-box" style="background:var(--grad-sched)">🗓️</div><span style="color:white; font-size:11px; font-weight:700;">EVENTS</span></div>
+    </div>
+</div>
+
+<div id="appWin" class="window">
+    <div class="window-header">
+        <button class="close-btn" onclick="closeApp()"></button>
+        <span id="winTitle" style="font-weight:900; font-size:11px; color:#64748b; letter-spacing:2px;">APP</span>
+        <div style="width:15px;"></div>
+    </div>
+    <div id="winBody" style="padding:30px; max-height:75vh; overflow-y:auto;"></div>
+</div>
+
+<div class="dock" id="dockClock">00:00:00</div>
+
+<script>
+    const knowledgeBase = {
+        "Physics": {
+            "Mechanics": ["Newton's Second Law: F = ma", "Kinetic Energy: K = 1/2mv²", "Work Done: W = Fd cosθ", "Power: P = W/t", "Momentum: p = mv"],
+            "Electricity": ["Ohm's Law: V = IR", "Electrical Power: P = VI", "Coulomb's Law: F = k(q1q2/r²)", "Capacitance: C = Q/V", "Resistors in Series: Req = R1+R2"]
+        },
+        "Math": {
+            "Calculus": ["Power Rule: d/dx(xⁿ) = nxⁿ⁻¹", "Chain Rule: f(g(x))' = f'(g(x))g'(x)", "Integral of 1/x: ln|x| + C", "Product Rule: (uv)' = u'v + uv'", "Area under curve: ∫ f(x) dx"],
+            "Geometry": ["Pythagoras: a² + b² = c²", "Circle Area: A = πr²", "Sphere Volume: V = 4/3πr³", "Sine Rule: a/sinA = b/sinB", "Cosine Rule: c² = a²+b²-2ab cosC"]
+        }
+    };
+
+    const expandedFormulas = {
+        "Physics (Dynamics)": [
+            "v = u + at", "s = ut + 0.5at²", "v² = u² + 2as", "F = ma", "p = mv",
+            "J = FΔt", "W = ΔK", "Ug = mgh", "Ac = v²/r", "τ = rF sinθ"
+        ],
+        "Physics (Electromagnetism)": [
+            "V = IR", "P = IV", "E = V/d", "F = qE", "B = μ0I / 2πr",
+            "Φ = BA cosθ", "ε = -N(ΔΦ/Δt)", "Xc = 1/2πfC", "Xl = 2πfL", "Z = √(R² + X²)"
+        ],
+        "Mathematics (Algebra)": [
+            "(a+b)² = a²+2ab+b²", "x = [-b±√(b²-4ac)]/2a", "log(ab) = log a + log b", "aⁿaᵐ = aⁿ⁺ᵐ", "i² = -1",
+            "∑x = n(n+1)/2", "d = √[(x2-x1)²+(y2-y1)²]", "m = (y2-y1)/(x2-x1)", "y-y1 = m(x-x1)", "Ax+By+C = 0"
+        ],
+        "Mathematics (Trigonometry)": [
+            "sin²θ + cos²θ = 1", "tanθ = sinθ/cosθ", "1 + tan²θ = sec²θ", "sin(2θ) = 2sinθcosθ", "cos(2θ) = cos²θ-sin²θ",
+            "sin(A±B) = sinAcosB ± cosAsinB", "Area = 0.5ab sinC", "secθ = 1/cosθ", "cscθ = 1/sinθ", "cotθ = 1/tanθ"
+        ],
+        "Chemistry (Physical)": [
+            "PV = nRT", "pH = -log[H+]", "ΔG = ΔH - TΔS", "q = mcΔT", "E = hf",
+            "c = λν", "Rate = k[A]ⁿ", "ln(k) = -Ea/RT + ln(A)", "M = n/V", "Kw = [H+][OH-] = 10⁻¹⁴"
+        ]
+    };
+
+    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+    let events = JSON.parse(localStorage.getItem('events')) || [];
+    let timerInt;
+
+    function openApp(key) {
+        const win = document.getElementById('appWin');
+        win.style.display = 'flex';
+        setTimeout(() => win.classList.add('active'), 10);
+        render(key);
+    }
+
+    function closeApp() {
+        const win = document.getElementById('appWin');
+        win.classList.remove('active');
+        setTimeout(() => win.style.display = 'none', 300);
+    }
+
+    function render(key) {
+        const body = document.getElementById('winBody');
+        document.getElementById('winTitle').innerText = key.toUpperCase();
+        body.innerHTML = '';
+
+        if (key === 'materials') {
+            Object.keys(knowledgeBase).forEach(sub => {
+                let card = document.createElement('div');
+                card.className = 'subject-card';
+                card.innerHTML = `<h3 style="color:var(--accent)">${sub}</h3><div style="margin-top:10px;">${Object.keys(knowledgeBase[sub]).map(topic => `<p onclick="showPoints('${sub}','${topic}')" style="cursor:pointer; padding:8px 0; border-bottom:1px solid #f1f5f9;">• ${topic}</p>`).join('')}</div>`;
+                body.appendChild(card);
+            });
+        } 
+        else if (key === 'formulas') {
+            Object.keys(expandedFormulas).forEach(topic => {
+                let card = document.createElement('div');
+                card.className = 'subject-card';
+                card.innerHTML = `<h3>${topic}</h3><div class="formula-grid" style="margin-top:10px;">${expandedFormulas[topic].map(f => `<div class="formula-item">${f}</div>`).join('')}</div>`;
+                body.appendChild(card);
+            });
+        }
+        else if (key === 'timer') {
+            body.innerHTML = `<div style="text-align:center;"><input type="number" id="tMin" value="25"><div class="timer-bar-wrap"><div id="timerBar"></div></div><h1 class="timer-display" id="tDisp">25:00</h1><button onclick="runTimer()" class="btn">START</button></div>`;
+        }
+        else if (key === 'tasks') {
+            body.innerHTML = `<div style="display:flex; gap:10px;"><input id="tIn" placeholder="Goal..."><button onclick="addGoal()" class="btn">ADD</button></div><div id="tList" style="margin-top:20px;"></div>`;
+            updateGoalList();
+        }
+        else if (key === 'table') {
+            body.innerHTML = `<div style="display:flex; gap:10px;"><input type="time" id="eTime" style="width:120px;"><input id="eName" placeholder="Event..."><button onclick="addEvent()" class="btn">SAVE</button></div><div id="eList" style="margin-top:20px;"></div>`;
+            updateEventList();
+        }
+        else if (key === 'notes') {
+            body.innerHTML = `<textarea id="nArea" oninput="localStorage.setItem('notes', this.value)" style="height:350px; width:100%; border-radius:15px; padding:15px;" placeholder="Writing...">${localStorage.getItem('notes') || ''}</textarea>`;
+        }
+    }
+
+    function showPoints(sub, topic) {
+        const body = document.getElementById('winBody');
+        body.innerHTML = `<button onclick="render('materials')" class="btn" style="margin-bottom:15px;">← BACK</button><div class="subject-card"><h2>${topic}</h2>${knowledgeBase[sub][topic].map(p => `<p style="margin:10px 0;">→ ${p}</p>`).join('')}</div>`;
+    }
+
+    function addGoal() {
+        let v = document.getElementById('tIn').value; if(v) { tasks.push(v); localStorage.setItem('tasks', JSON.stringify(tasks)); updateGoalList(); document.getElementById('tIn').value=''; }
+    }
+    function updateGoalList() {
+        const l = document.getElementById('tList'); if(l) l.innerHTML = tasks.map((t,i) => `<div class="subject-card" style="display:flex; justify-content:space-between;">${t}<span onclick="tasks.splice(${i},1); localStorage.setItem('tasks',JSON.stringify(tasks)); updateGoalList()" style="color:red; cursor:pointer;">✕</span></div>`).join('');
+    }
+    function addEvent() {
+        let t = document.getElementById('eTime').value, n = document.getElementById('eName').value;
+        if(t && n) { events.push({time:t, name:n}); localStorage.setItem('events', JSON.stringify(events)); updateEventList(); }
+    }
+    function updateEventList() {
+        const l = document.getElementById('eList'); if(l) l.innerHTML = events.map((e,i) => `<div class="subject-card" style="display:flex; justify-content:space-between;"><strong>${e.time}</strong> ${e.name}<span onclick="events.splice(${i},1); localStorage.setItem('events',JSON.stringify(events)); updateEventList()" style="color:red; cursor:pointer;">✕</span></div>`).join('');
+    }
+
+    function runTimer() {
+        clearInterval(timerInt);
+        let time = document.getElementById('tMin').value * 60, total = time;
+        timerInt = setInterval(() => {
+            let m = Math.floor(time/60), s = time%60;
+            document.getElementById('tDisp').innerText = `${m}:${s<10?'0':''}${s}`;
+            document.getElementById('timerBar').style.width = (time/total)*100 + "%";
+            if(time-- <= 0) { clearInterval(timerInt); alert("Session Done!"); }
+        }, 1000);
+    }
+
+    setInterval(() => { document.getElementById('dockClock').innerText = new Date().toLocaleTimeString(); }, 1000);
+</script>
+</body>
+</html>
